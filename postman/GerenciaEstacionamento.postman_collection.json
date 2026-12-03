@@ -1,0 +1,480 @@
+{
+  "info": {
+    "_postman_id": "d2e3f4a5-6b7c-4d8e-9f0a-1b2c3d4e5f61",
+    "name": "Estacionamento - Seguranca (Usuarios)",
+    "description": "Roteiro simples para demonstrar a parte nova: usuarios, login, JWT e permissao de admin.\n\nExecute de cima para baixo. Os POST/PUT usam body -> raw (JSON). Tokens e o id da vaga sao salvos automaticamente.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "url",
+      "value": "https://estacionamento-api-f1zu.onrender.com"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "token_usuario",
+      "value": ""
+    },
+    {
+      "key": "email_teste",
+      "value": "teste.pm@mail.com"
+    },
+    {
+      "key": "senha_teste",
+      "value": "123456"
+    },
+    {
+      "key": "nome_teste",
+      "value": "Teste Postman"
+    },
+    {
+      "key": "vaga_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{url}}/",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            ""
+          ]
+        },
+        "description": "Rota publica que confirma que a API esta no ar."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Login admin",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@estacionamento.com\",\n  \"senha\": \"Admin@123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{url}}/login",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "login"
+          ]
+        },
+        "description": "Requisito 1. Gera o token JWT e salva em {{token}}."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "const d = pm.response.json();",
+              "pm.test('Token recebido', () => pm.expect(d.token).to.be.a('string'));",
+              "if (d.token) pm.collectionVariables.set('token', d.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Cadastro",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"{{nome_teste}}\",\n  \"email\": \"{{email_teste}}\",\n  \"telefone\": \"(54)99999-1111\",\n  \"senha\": \"{{senha_teste}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{url}}/usuarios",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "usuarios"
+          ]
+        },
+        "description": "Requisito 3. Cria um login novo, sempre do tipo U (usuario comum)."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const s = Date.now().toString().slice(-6);",
+              "pm.collectionVariables.set('email_teste', 'teste.pm' + s + '@mail.com');",
+              "pm.collectionVariables.set('senha_teste', '123456');",
+              "pm.collectionVariables.set('nome_teste', 'Teste Postman ' + s);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "const d = pm.response.json();",
+              "pm.test('status success', () => pm.expect(d.status).to.eql('success'));",
+              "pm.test('tipo U', () => pm.expect(d.objeto.tipo).to.eql('U'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Login usuario novo",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email_teste}}\",\n  \"senha\": \"{{senha_teste}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{url}}/login",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "login"
+          ]
+        },
+        "description": "Requisito 3. Faz login com o usuario do passo 3 e salva o token em {{token_usuario}}."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "const d = pm.response.json();",
+              "pm.test('Token recebido', () => pm.expect(d.token).to.be.a('string'));",
+              "if (d.token) pm.collectionVariables.set('token_usuario', d.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Meus dados",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_usuario}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{url}}/usuarios/me",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "usuarios",
+            "me"
+          ]
+        },
+        "description": "Requisito 4. Mostra somente os dados do usuario logado (e nunca a senha)."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "const d = pm.response.json();",
+              "pm.test('E o proprio usuario', () => pm.expect(d.email).to.eql(pm.collectionVariables.get('email_teste')));",
+              "pm.test('Sem senha', () => pm.expect(d).to.not.have.property('senha'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Alterar meus dados",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_usuario}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@estacionamento.com\",\n  \"nome\": \"{{nome_teste}} Alterado\",\n  \"telefone\": \"(54)98888-2222\",\n  \"senha\": \"\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{url}}/usuarios/me",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "usuarios",
+            "me"
+          ]
+        },
+        "description": "Requisito 4. Mesmo enviando o e-mail do admin no body, altera apenas o usuario do token."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "const d = pm.response.json();",
+              "pm.test('status success', () => pm.expect(d.status).to.eql('success'));",
+              "pm.test('Email nao mudou', () => pm.expect(d.objeto.email).to.eql(pm.collectionVariables.get('email_teste')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Sem token (401)",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{url}}/usuarios/me",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "usuarios",
+            "me"
+          ]
+        },
+        "description": "Requisito 1. Sem token a API bloqueia o acesso."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401', () => pm.response.to.have.status(401));",
+              "pm.test('Mensagem de token', () => pm.expect(pm.response.json().message).to.include('token'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Criar vaga (admin)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"numero\": \"T{{$timestamp}}\",\n  \"tipo\": \"carro\",\n  \"status\": \"ativa\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{url}}/vagas",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "vagas"
+          ]
+        },
+        "description": "Usa o token do admin para criar uma vaga e salvar o id em {{vaga_id}}. Serve para demonstrar a regra de remocao."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "const d = pm.response.json();",
+              "if (d.objeto && d.objeto.id) pm.collectionVariables.set('vaga_id', d.objeto.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Delete com usuario (403)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_usuario}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{url}}/vagas/{{vaga_id}}",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "vagas",
+            "{{vaga_id}}"
+          ]
+        },
+        "description": "Requisito 5. Usuario comum nao pode remover: 403."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Delete com admin (200)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{url}}/vagas/{{vaga_id}}",
+          "host": [
+            "{{url}}"
+          ],
+          "path": [
+            "vagas",
+            "{{vaga_id}}"
+          ]
+        },
+        "description": "Requisito 5. O administrador pode remover: 200."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
