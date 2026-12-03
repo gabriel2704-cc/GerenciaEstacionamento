@@ -1,13 +1,17 @@
+require('dotenv-safe').config();
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
 require('./config');
 const rotas = require('./routes/rotas');
 
 const app = express();
 
+app.set('trust proxy', 1);
+app.use(helmet());
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
-app.use(cors());
+app.use(cors({ origin: process.env.CORS_ORIGIN || '*' }));
 
 // Rota principal da API
 app.get('/', (req, res) => {

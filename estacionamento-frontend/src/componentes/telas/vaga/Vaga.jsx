@@ -3,6 +3,7 @@ import Carregando from '../../comuns/Carregando';
 import VagaContext from './VagaContext';
 import Formulario from './Formulario';
 import Tabela from './Tabela';
+import { fetchApi } from '../../../servicos/api';
 
 const API = process.env.REACT_APP_ENDERECO_API;
 
@@ -19,7 +20,7 @@ function Vaga() {
   const recuperaVagas = async () => {
     setCarregando(true);
     try {
-      const resposta = await fetch(`${API}/vagas`);
+      const resposta = await fetchApi(`${API}/vagas`);
       const dados = await resposta.json();
       if (resposta.ok) {
         setListaObjetos(dados);
@@ -54,9 +55,8 @@ function Vaga() {
   const acaoCadastrar = async (event) => {
     event.preventDefault();
     try {
-      const resposta = await fetch(`${API}/vagas`, {
+      const resposta = await fetchApi(`${API}/vagas`, {
         method: editar ? 'PUT' : 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(objeto),
       });
       const retorno = await resposta.json();
@@ -79,7 +79,7 @@ function Vaga() {
   const remover = async (id) => {
     if (!window.confirm('Deseja remover esta vaga?')) return;
     try {
-      const resposta = await fetch(`${API}/vagas/${id}`, { method: 'DELETE' });
+      const resposta = await fetchApi(`${API}/vagas/${id}`, { method: 'DELETE' });
       const retorno = await resposta.json();
       setAlerta({ status: retorno.status, message: retorno.message });
       recuperaVagas();

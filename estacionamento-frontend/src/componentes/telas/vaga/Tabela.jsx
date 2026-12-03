@@ -2,6 +2,7 @@ import { useContext } from 'react';
 import Button from 'react-bootstrap/Button';
 import Table from 'react-bootstrap/Table';
 import VagaContext from './VagaContext';
+import { ehAdmin } from '../../../seguranca/Autenticacao';
 
 function Tabela() {
   const { alerta, listaObjetos, remover, novoObjeto, editarObjeto } = useContext(VagaContext);
@@ -42,9 +43,11 @@ function Tabela() {
                 <Button variant="info" size="sm" className="me-2" onClick={() => editarObjeto(objeto.id)}>
                   Editar <i className="bi bi-pencil-square" aria-hidden="true"></i>
                 </Button>
-                <Button variant="danger" size="sm" onClick={() => remover(objeto.id)}>
-                  Excluir <i className="bi bi-trash" aria-hidden="true"></i>
-                </Button>
+                {ehAdmin() && (
+                  <Button variant="danger" size="sm" onClick={() => remover(objeto.id)}>
+                    Excluir <i className="bi bi-trash" aria-hidden="true"></i>
+                  </Button>
+                )}
               </td>
             </tr>
           ))}

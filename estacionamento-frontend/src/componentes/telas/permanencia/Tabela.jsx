@@ -2,6 +2,7 @@ import { useContext } from 'react';
 import Button from 'react-bootstrap/Button';
 import Table from 'react-bootstrap/Table';
 import PermanenciaContext from './PermanenciaContext';
+import { ehAdmin } from '../../../seguranca/Autenticacao';
 
 const formatarData = (valor) => valor ? new Date(valor).toLocaleString('pt-BR') : '-';
 
@@ -48,9 +49,11 @@ function Tabela() {
                 <Button variant="info" size="sm" className="me-2" onClick={() => editarObjeto(objeto.id)}>
                   Editar <i className="bi bi-pencil-square" aria-hidden="true"></i>
                 </Button>
-                <Button variant="danger" size="sm" onClick={() => remover(objeto.id)}>
-                  Excluir <i className="bi bi-trash" aria-hidden="true"></i>
-                </Button>
+                {ehAdmin() && (
+                  <Button variant="danger" size="sm" onClick={() => remover(objeto.id)}>
+                    Excluir <i className="bi bi-trash" aria-hidden="true"></i>
+                  </Button>
+                )}
               </td>
             </tr>
           ))}

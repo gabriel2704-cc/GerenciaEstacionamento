@@ -19,7 +19,7 @@ if (isProduction) {
         user: 'postgres',
         host: 'localhost',
         database: 'estacionamento',
-        password: 'postgres',
+        password: process.env.DB_PASSWORD || 'postgres',
         port: 5432
     };
 }

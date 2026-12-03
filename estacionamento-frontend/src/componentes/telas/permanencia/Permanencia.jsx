@@ -3,6 +3,7 @@ import Carregando from '../../comuns/Carregando';
 import PermanenciaContext from './PermanenciaContext';
 import Formulario from './Formulario';
 import Tabela from './Tabela';
+import { fetchApi } from '../../../servicos/api';
 
 const API = process.env.REACT_APP_ENDERECO_API;
 
@@ -21,11 +22,11 @@ function Permanencia() {
   const recuperaPermanencias = async () => {
     setCarregando(true);
     try {
-      const respostaPermanencias = await fetch(`${API}/permanencias`);
+      const respostaPermanencias = await fetchApi(`${API}/permanencias`);
       const dadosPermanencias = await respostaPermanencias.json();
-      const respostaVagas = await fetch(`${API}/vagas`);
+      const respostaVagas = await fetchApi(`${API}/vagas`);
       const dadosVagas = await respostaVagas.json();
-      const respostaVeiculos = await fetch(`${API}/veiculos`);
+      const respostaVeiculos = await fetchApi(`${API}/veiculos`);
       const dadosVeiculos = await respostaVeiculos.json();
       if (respostaPermanencias.ok && respostaVagas.ok && respostaVeiculos.ok) {
         setListaObjetos(dadosPermanencias);
@@ -67,9 +68,8 @@ function Permanencia() {
     event.preventDefault();
     try {
       const corpo = { ...objeto, saida: objeto.saida === '' ? null : objeto.saida };
-      const resposta = await fetch(`${API}/permanencias`, {
+      const resposta = await fetchApi(`${API}/permanencias`, {
         method: editar ? 'PUT' : 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(corpo),
       });
       const retorno = await resposta.json();
@@ -92,7 +92,7 @@ function Permanencia() {
   const remover = async (id) => {
     if (!window.confirm('Deseja remover esta permanência?')) return;
     try {
-      const resposta = await fetch(`${API}/permanencias/${id}`, { method: 'DELETE' });
+      const resposta = await fetchApi(`${API}/permanencias/${id}`, { method: 'DELETE' });
       const retorno = await resposta.json();
       setAlerta({ status: retorno.status, message: retorno.message });
       recuperaPermanencias();
